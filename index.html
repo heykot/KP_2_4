@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrix Chat Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <style>
+    .transition-size {
+      transition: all 0.6s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div 
+  x-data="chatApp()" 
+  :class="accessToken ? 'w-[900px] h-[650px]' : 'w-96 h-auto'"
+  class="bg-white p-6 rounded-2xl shadow-lg transition-size overflow-hidden"
+>
+
+  <!-- Login Form -->
+  <template x-if="!accessToken">
+    <div>
+      <h2 class="text-2xl font-bold mb-4 text-center text-gray-700">Matrix Login</h2>
+      <input x-model="username" placeholder="Username"
+             class="border p-2 w-full mb-2 rounded" />
+      <input x-model="password" type="password" placeholder="Password"
+             class="border p-2 w-full mb-2 rounded" />
+      <button @click="login()" class="bg-blue-600 hover:bg-blue-700 text-white p-2 w-full rounded">
+        Увійти
+      </button>
+      <p x-text="error" class="text-red-500 mt-2 text-center"></p>
+    </div>
+  </template>
+
+  <!-- Dashboard -->
+  <template x-if="accessToken">
+    <div class="flex flex-col h-full">
+      <h1 class="text-2xl font-bold mb-4 text-green-600 text-center">
+        Ви успішно авторизувались!
+      </h1>
+
+      <!-- Matrix Info -->
+      <div class="p-3 bg-gray-200 rounded mb-3">
+        <span class="font-bold">Ваш Matrix ID:</span>
+        <span x-text="userId ? userId : 'Loading...'" class="break-all"></span>
+      </div>
+
+      <!-- Resume Section -->
+      <div class="flex-grow bg-gray-50 border rounded-lg p-5 overflow-auto">
+        <h2 class="font-semibold text-xl text-gray-800 mb-4">Моє резюме</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Особиста інформація -->
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-bold text-lg mb-2 text-blue-600">Основна інформація</h3>
+            <p><span class="font-semibold">Ім’я:</span> Максим Стельмах</p>
+            <p><span class="font-semibold">Посада:</span> Курсант</p>
+            <p><span class="font-semibold">Локація:</span> Київ, Україна</p>
+            <p><span class="font-semibold">Email:</span> <a href="mailto:racoooon1@gmail.com" class="text-blue-500 hover:underline">racoooon1@gmail.com</a></p>
+          </div>
+
+          <!-- Навички -->
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-bold text-lg mb-2 text-blue-600">Навички</h3>
+            <ul class="list-disc pl-5 text-gray-700">
+              <li>Java, Spring Boot, Hibernate</li>
+              <li>REST API</li>
+              <li>JavaScript, </li>
+              <li>MySQL</li>
+              <li>Linux, Docker, Git</li>
+            </ul>
+          </div>
+
+          <!-- Освіта -->
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-bold text-lg mb-2 text-blue-600">Освіта</h3>
+            <p><span class="font-semibold">КПІ ім. Ігоря Сікорського</span></p>
+            <p>Курсант 3-го курсу з комп’ютерних наук (ІССЗІ)</p>
+          </div>
+
+          <!-- Проєкти -->
+          <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-bold text-lg mb-2 text-blue-600">Проєкти</h3>
+            <ul class="list-disc pl-5 text-gray-700">
+              <li><strong>SwitchingDevice</strong> — система керування мережевими пристроями (JavaFX + Hibernate)</li>
+              <li><strong>Matrix Chat</strong> — веб-чат із Matrix API</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logout button -->
+      <button 
+        @click="logout()" 
+        class="bg-red-500 hover:bg-red-600 text-white p-2 rounded mt-4"
+      >
+        🚪 Вийти
+      </button>
+    </div>
+  </template>
+</div>
+
+<script>
+function chatApp() {
+  return {
+    username: '',
+    password: '',
+    accessToken: '',
+    userId: '',
+    error: '',
+
+    async login() {
+      this.error = '';
+      try {
+        const res = await fetch('https://matrix.org/_matrix/client/r0/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'm.login.password',
+            user: this.username,
+            password: this.password
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.access_token) {
+          this.accessToken = data.access_token;
+          this.userId = data.user_id;
+        } else {
+          this.error = data.error || 'Помилка входу';
+        }
+      } catch (e) {
+        this.error = 'Помилка під час авторизації';
+        console.error(e);
+      }
+    },
+
+    logout() {
+      this.accessToken = '';
+      this.username = '';
+      this.password = '';
+      this.userId = '';
+    }
+  };
+}
+</script>
+</body>
+</html>
